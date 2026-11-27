@@ -30,12 +30,22 @@ test('全部控件/语言：错误显示正确答案与所选，答对无答案�
   assert(c.boxFeedbackText(b,'').endsWith('你的选择：未选择'));
  }
 });
-const candidate='/workspace/ai103-redo-work/interactive/audit-fix-202611100825/artifacts/banks/az305/202611100825.json';
-test('本次真实286题：答案未改变、分组固定、译文/乱码清理且交互反馈一致',{skip:!fs.existsSync(candidate)},()=>{
- const bank=JSON.parse(fs.readFileSync(candidate)),previous=JSON.parse(fs.readFileSync('/workspace/ai103-redo-work/interactive/release/artifacts/banks/az305/202611092331.json'));const c=app();
- assert.equal(bank.length,286);let count=0;
- for(let i=0;i<bank.length;i++){
-  const q=bank[i],old=previous[i];assert.equal(q.id,old.id);assert.deepEqual(q.answer,old.answer);assert.deepEqual(q.pdfAnswer,old.pdfAnswer);
+const candidate='/workspace/az305-382/work/artifacts/banks/az305/202611272253.json';
+const previousPath='/workspace/ai103-redo-work/interactive/audit-fix-202611100825/artifacts/banks/az305/202611100825.json';
+test('本次真实382题：复用题答案保持（T4Q29 官方改为A）、分组固定、译文/乱码清理且交互反馈一致',{skip:!fs.existsSync(candidate)},()=>{
+ const bank=JSON.parse(fs.readFileSync(candidate)),previous=JSON.parse(fs.readFileSync(previousPath));const c=app();
+ assert.equal(bank.length,382);
+ const prevById=Object.fromEntries(previous.map(q=>[q.id,q]));
+ assert.equal(previous.length,286);
+ const officialAnswerChange={'az305-pdf-t4-q29':['A']};
+ for(const old of previous){
+  const q=bank.find(x=>x.id===old.id);
+  assert(q, 'missing reused id '+old.id);
+  if(officialAnswerChange[old.id]) assert.deepEqual(q.answer, officialAnswerChange[old.id], old.id);
+  else assert.deepEqual(q.answer, old.answer, old.id);
+ }
+ let count=0;
+ for(const q of bank){
   for(const f of ['stemEn','stemZh','explanationEn','explanationZh','caseStudyTextEn','caseStudyTextZh'])assert(!/[\u0590-\u08ff\u202a-\u202e\ufffd]|Ã.|â€.|ï¿½/.test(q[f]||''),q.id+'/'+f);
   if(/(?<![A-Za-z])[A-H][–—-][A-H](?![A-Za-z])/.test(q.stemEn+' '+q.stemZh))assert.equal(q.preserveOptionOrder,true,q.id);
   const good=c.correctSelection(q);assert(c.isCorrect(q,good));
@@ -45,8 +55,9 @@ test('本次真实286题：答案未改变、分组固定、译文/乱码清理�
    assert(c.renderBoxesHtml(q,bad,true,'test').includes(' ｜ 你的选择：'));count++;
   }
  }
- assert.equal(count,102);const q25=bank.find(q=>q.id==='az305-pdf-t3-q25');assert.equal(c.shuffleOptions(q25),q25);
+ assert.equal(count,147);const q25=bank.find(q=>q.id==='az305-pdf-t3-q25');assert.equal(c.shuffleOptions(q25),q25);
  const q22=bank.find(q=>q.id==='az305-pdf-t4-q22');assert(q22.boxes[0].choices.every(ch=>/[\u4e00-\u9fff]/.test(ch.zh)));
+ const q4=bank.find(q=>q.id==='az305-pdf-t9-q4');assert.equal(q4.boxes.length,2);assert(q4.caseStudy);
 });
 test('旧四库所有框题沿用相同答错摘要/答对仅绿色规则',{skip:!fs.existsSync('/workspace/ai103/questions.js')},()=>{
  const c=app();let questions=0,boxes=0;
@@ -58,11 +69,11 @@ test('旧四库所有框题沿用相同答错摘要/答对仅绿色规则',{skip
  }
  assert.equal(questions,972);assert(boxes>0);
 });
-test('前台缓存版本升级，题库指针仍指向202611100825',()=>{
- const front='202611181145', bank='202611100825', dva='202611102145';
+test('前台缓存版本升级，题库指针指向202611272253',()=>{
+ const front='202611272254', bank='202611272253', dva='202611102145';
  for(const f of ['index.html','admin.html','sw.js']){
   const text=fs.readFileSync(path.join(repo,f),'utf8');assert(text.includes(front),f);
-  assert(!/202611100825|202611092331|202611092210/.test(text),f);
+  assert(!/202611272253|202611181145|202611100825|202611092331|202611092210/.test(text),f);
  }
  const cfg=fs.readFileSync(path.join(repo,'js/account-config.js'),'utf8');
  assert(cfg.includes('az305/'+bank+'.json'));

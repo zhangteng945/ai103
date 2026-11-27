@@ -28,7 +28,7 @@ window.__ITCERT_ACCOUNT__ = {
   // Fill versions after: node scripts/admin-accounts.mjs upload-bank <examId> <file.js> <version>
   protectedBanks: true,
   banks: {
-    "az305": "az305/202611100825.json",
+    "az305": "az305/202611272253.json",
     "dva-c02": "dva-c02/202611102145.json",
     "ai103":   "ai103/202611011910.js",
     "dop-c02": "dop-c02/202611011900.js",

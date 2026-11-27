@@ -1,7 +1,7 @@
 /* Read-only guard for normalized candidates; does not write storage or deploy. */
 const fs=require('node:fs');const image=require('../js/image-questions.js');
 function validate(qs,{full=false}={}) {
- const errors=[],ids=new Set();if(!Array.isArray(qs))return ['Root must be a question array'];if(full&&qs.length!==286)errors.push('Full release must contain exactly 286 questions');
+ const errors=[],ids=new Set();if(!Array.isArray(qs))return ['Root must be a question array'];if(full&&qs.length!==382)errors.push('Full release must contain exactly 382 questions');
  for(const q of qs){const tag=q.id||'<missing id>';const fail=s=>errors.push(tag+': '+s);
   if(!q.id||ids.has(q.id))fail('missing/duplicate id');ids.add(q.id);
   if(q.examId!=='az305'||q.contentFormat!=='pdf_text_v1')fail('missing opt-in text schema');
