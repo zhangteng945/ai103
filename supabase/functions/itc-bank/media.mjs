@@ -1,5 +1,5 @@
 export const AZ_VERSION='202611272253';
-export const DVA_VERSION='202611102145';
+export const DVA_VERSION='202611281045';
 export function hasRestrictedExamAccess(am, examId){
   return am?.role==='admin'||(Array.isArray(am?.exams)&&am.exams.includes(examId));
 }

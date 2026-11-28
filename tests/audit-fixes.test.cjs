@@ -70,7 +70,7 @@ test('旧四库所有框题沿用相同答错摘要/答对仅绿色规则',{skip
  assert.equal(questions,972);assert(boxes>0);
 });
 test('前台缓存版本升级，题库指针指向202611272253',()=>{
- const front='202611272254', bank='202611272253', dva='202611102145';
+ const front='202611281046', bank='202611272253', dva='202611281045';
  for(const f of ['index.html','admin.html','sw.js']){
   const text=fs.readFileSync(path.join(repo,f),'utf8');assert(text.includes(front),f);
   assert(!/202611272253|202611181145|202611100825|202611092331|202611092210/.test(text),f);
