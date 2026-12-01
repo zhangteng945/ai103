@@ -26,7 +26,7 @@
   /* ---------------- util ---------------- */
   function $(id) { return document.getElementById(id); }
   function parse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
-  function knownExamIds() { var a = global.ITCERT_EXAMS; var fn = a && (a.listAll || a.list); return fn ? fn.call(a).map(function (e) { return e.id; }) : ["ai103", "dop-c02"]; }
+  function knownExamIds() { var a = global.ITCERT_EXAMS; var fn = a && (a.listAll || a.list); return fn ? fn.call(a).map(function (e) { return e.id; }) : ["ai103", "dop-c02", "dp-700", "dp-420", "az305", "dva-c02", "scs-c03"]; }
   function fmtTime(ms) { var d = new Date(ms); function p(n) { return (n < 10 ? "0" : "") + n; } return p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); }
   function fmtDate(iso) { var d = new Date(iso); return isNaN(d) ? String(iso) : d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -147,9 +147,14 @@
   var origList = null, origGet = null;
   function isRestrictedExam(id) { return id === "az305" || id === "dva-c02"; }
   function canAccessExam(id) {
+    var u = state.session && state.session.user;
+    if (u && u.role === "admin") return true;
+    var ex = u && u.exams;
+    // 「全部 (*)」与管理员一样开通全部题库，含 AZ-305、DVA-C02 及以后新科。
+    if (Array.isArray(ex) && ex.indexOf("*") >= 0) return true;
     if (isRestrictedExam(id)) {
-      var u = state.session && state.session.user;
-      return !!u && (u.role === "admin" || (Array.isArray(u.exams) && u.exams.indexOf(id) >= 0));
+      // 未勾 * 时，这两科仍须单独授权；空/缺省 exams 不会自动开通。
+      return Array.isArray(ex) && ex.indexOf(id) >= 0;
     }
     var allow = allowedExams();
     if (!allow) return true;
@@ -201,7 +206,7 @@
   var BANK_ORIGIN_KEY = "itcert_bank_origin_v1";
   var BANK_META_KEY = "itcert_bank_meta_v1";
   var BANK_PROXY_PROBE_MS = 2500;
-  var BANK_GLOBAL = { ai103: "QUESTIONS_AI103", "dop-c02": "QUESTIONS_DOP_C02", "dp-700": "QUESTIONS_DP_700", "dp-420": "QUESTIONS_DP_420", "az305": "QUESTIONS_AZ305", "dva-c02": "QUESTIONS_DVA_C02" };
+  var BANK_GLOBAL = { ai103: "QUESTIONS_AI103", "dop-c02": "QUESTIONS_DOP_C02", "dp-700": "QUESTIONS_DP_700", "dp-420": "QUESTIONS_DP_420", "az305": "QUESTIONS_AZ305", "dva-c02": "QUESTIONS_DVA_C02", "scs-c03": "QUESTIONS_SCS_C03" };
   var bankMem = {};
   var bankInflight = {};
   var bankOrigin = "";

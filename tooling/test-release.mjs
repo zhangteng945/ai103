@@ -4,7 +4,7 @@ const az=JSON.parse(await fs.readFile(artifacts+'/banks/az305/202611092210.json'
 const old=[{id:'q001',domain:'plan',domainLabel:'旧库',type:'single',control:'single',yn:true,stem:'Old yes/no question',stemEn:'Old yes/no question',stemZh:'旧库判断题',options:[{id:'A',text:'Yes',textEn:'Yes',textZh:'是'},{id:'B',text:'No',textEn:'No',textZh:'否'}],answer:['A'],explanation:'旧解析'}];
 let handler,calls=[];
 globalThis.Deno={env:{get:n=>({SUPABASE_URL:'https://local.invalid',SUPABASE_SERVICE_ROLE_KEY:'LOCAL',SUPABASE_ANON_KEY:'LOCAL'})[n]},serve:h=>handler=h};
-const user=token=>({id:'123e4567-e89b-42d3-a456-426614174000',app_metadata:{role:token.startsWith('LOCAL-ADMIN')?'admin':'student',exams:token==='LOCAL-ADMIN-ALL'?['ai103','dop-c02','dp-700','dp-420']:token==='LOCAL-GRANTED'?['az305']:token==='LOCAL-ADMIN'?['ai103']:['*']}});
+const user=token=>({id:'123e4567-e89b-42d3-a456-426614174000',app_metadata:{role:token.startsWith('LOCAL-ADMIN')?'admin':'student',exams:token==='LOCAL-ADMIN-ALL'?['ai103','dop-c02','dp-700','dp-420']:token==='LOCAL-GRANTED'?['az305']:token==='LOCAL-STAR'?['*']:token==='LOCAL-ADMIN'?['ai103']:['ai103']}});
 globalThis.__releaseClient=()=>({
  auth:{getUser:async token=>({data:{user:token.startsWith('LOCAL-')?user(token):null}})},
  from:()=>({select:()=>({eq(){return this;},gte:async()=>({count:0})}),insert:async()=>({})}),

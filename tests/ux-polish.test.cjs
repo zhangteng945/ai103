@@ -87,9 +87,13 @@ test('练习页工具栏与底部操作栏保留全部原有控件，重置不�
 });
 
 test('管理页保留原有功能入口与标识，样式改走全局主题', () => {
-  for (const id of ['admin-who', 'admin-msg', 'admin-gate', 'admin-app', 'btn-refresh', 'users-table', 'users-body', 'create-form', 'c-user', 'c-days', 'c-max', 'c-exams', 'c-all', 'reports-body']) {
+  for (const id of ['admin-who', 'admin-msg', 'admin-gate', 'admin-app', 'btn-refresh', 'users-table', 'users-body', 'create-form', 'c-user', 'c-days', 'c-max', 'c-exams', 'reports-body']) {
     assert.ok(admin.includes('id="' + id + '"'), id);
   }
+  assert.match(admin, /js\/exam-registry\.js/);
+  assert.ok(admin.indexOf('js/exam-registry.js') < admin.indexOf('js/admin.js'));
+  const createExams = admin.slice(admin.indexOf('id="c-exams"'), admin.indexOf('id="create-pw"'));
+  assert.doesNotMatch(createExams, /value="(?:ai103|dop-c02|dp-700|dp-420|az305|dva-c02|\*)"/);
   assert.match(admin, /data-tab="users"/);
   assert.match(admin, /data-tab="create"/);
   assert.match(admin, /data-tab="reports"/);

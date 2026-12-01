@@ -69,19 +69,23 @@ test('旧四库所有框题沿用相同答错摘要/答对仅绿色规则',{skip
  }
  assert.equal(questions,972);assert(boxes>0);
 });
-test('前台缓存版本升级，题库指针指向202611272253',()=>{
- const front='202611281046', bank='202611272253', dva='202611281045';
+test('前台缓存版本升级，题库指针指向202611272253及新DVA/SCS对象',()=>{
+ const front='202612011125', bank='202611272253', dva='202612011118', scs='202612011119';
  for(const f of ['index.html','admin.html','sw.js']){
   const text=fs.readFileSync(path.join(repo,f),'utf8');assert(text.includes(front),f);
-  assert(!/202611272253|202611181145|202611100825|202611092331|202611092210/.test(text),f);
+  assert(!/202611272253|202611181145|202611100825|202611092331|202611092210|202611281046|202611281045/.test(text),f);
  }
  const cfg=fs.readFileSync(path.join(repo,'js/account-config.js'),'utf8');
  assert(cfg.includes('az305/'+bank+'.json'));
  assert(!cfg.includes('az305/'+front+'.json'));
  assert(cfg.includes('dva-c02/'+dva+'.json'));
+ assert(!cfg.includes('dva-c02/202611281045.json'));
+ assert(cfg.includes('scs-c03/'+scs+'.json'));
+ assert(front!==dva && front!==scs && front!==bank);
  const media=fs.readFileSync(path.join(repo,'supabase/functions/itc-bank/media.mjs'),'utf8');
  assert(media.includes("AZ_VERSION='"+bank+"'"));
  assert(media.includes("DVA_VERSION='"+dva+"'"));
+ assert(media.includes("SCS_VERSION='"+scs+"'"));
 });
 test('练习模式显示答案：仅自评题隐藏，AZ-305交互题可显示/始终显示',()=>{
  assert(!/currentExamId === "az305" \|\| isSelfCheck/.test(source));

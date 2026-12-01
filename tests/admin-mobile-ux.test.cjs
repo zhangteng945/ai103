@@ -8,14 +8,21 @@ const { MockDocument, installDom } = require('./admin-dom-stub.cjs');
 const repo = path.resolve('.');
 const adminHtml = fs.readFileSync(path.join(repo, 'admin.html'), 'utf8');
 const adminJs = fs.readFileSync(path.join(repo, 'js/admin.js'), 'utf8');
+const examRegistryJs = fs.readFileSync(path.join(repo, 'js/exam-registry.js'), 'utf8');
 const css = fs.readFileSync(path.join(repo, 'styles.css'), 'utf8');
 const pdfUi = fs.readFileSync(path.join(repo, 'js/pdf-import-ui.mjs'), 'utf8');
 
 function plain(v) { return JSON.parse(JSON.stringify(v)); }
 
-function loadAdmin() {
+function expectedExamOpts(win) {
+  const ids = win.ITCERT_EXAMS.listAll().map((e) => e.id);
+  return ids.concat(['*']);
+}
+
+function loadAdmin(opts) {
   const document = new MockDocument(adminHtml);
   const win = installDom(document, { ITCERT_ADMIN_NO_BOOT: true });
+  if (!opts || opts.registry !== false) vm.runInNewContext(examRegistryJs, win);
   vm.runInNewContext(adminJs, win);
   return { win, document, ui: win.ITCertAdminUI };
 }
@@ -24,12 +31,16 @@ test('管理页保留原有入口，并增加手机卡片与操作面板', () =>
   for (const id of [
     'admin-who', 'admin-msg', 'admin-gate', 'admin-app', 'btn-refresh',
     'users-table', 'users-body', 'users-cards', 'create-form', 'c-user',
-    'c-days', 'c-max', 'c-exams', 'c-all', 'reports-body', 'reports-cards',
+    'c-days', 'c-max', 'c-exams', 'reports-body', 'reports-cards',
     'admin-overlay', 'admin-sheet', 'admin-sheet-title', 'admin-sheet-body',
     'admin-sheet-ok', 'admin-sheet-cancel', 'reports-filter'
   ]) {
     assert.ok(adminHtml.includes('id="' + id + '"'), id);
   }
+  assert.match(adminHtml, /js\/exam-registry\.js/);
+  assert.ok(adminHtml.indexOf('js/exam-registry.js') < adminHtml.indexOf('js/admin.js'));
+  const createExams = adminHtml.slice(adminHtml.indexOf('id="c-exams"'), adminHtml.indexOf('id="create-pw"'));
+  assert.doesNotMatch(createExams, /value="(?:ai103|dop-c02|dp-700|dp-420|az305|dva-c02|\*)"/);
   assert.match(adminHtml, /data-tab="users"/);
   assert.match(adminHtml, /data-tab="create"/);
   assert.match(adminHtml, /data-tab="reports"/);
@@ -75,9 +86,12 @@ test('操作面板替换 prompt/confirm，API 载荷形状保持不变', () => {
   assert.match(adminJs, /sheet-exams/);
   assert.match(pdfUi, /ITCertAdminUI\.confirm/);
 
-  const { ui } = loadAdmin();
+  const { ui, win } = loadAdmin();
   assert.ok(ui && ui.payload);
-  assert.deepEqual(plain(ui.EXAM_OPTS), ['ai103', 'dop-c02', 'dp-700', 'dp-420', 'az305', 'dva-c02', '*']);
+  const examOpts = expectedExamOpts(win);
+  assert.ok(examOpts.includes('dva-c02'));
+  assert.ok(examOpts.includes('scs-c03'));
+  assert.deepEqual(plain(ui.EXAM_OPTS), plain(examOpts));
   assert.equal(ui.DEFAULT_DAYS, 30);
   assert.equal(ui.DEFAULT_MAX_DEVICES, 2);
 
@@ -118,7 +132,7 @@ test('操作面板替换 prompt/confirm，API 载荷形状保持不变', () => {
 });
 
 test('学员列表同时输出桌面表格与手机卡片，操作仅主按钮+更多', () => {
-  const { ui, document } = loadAdmin();
+  const { ui, document, win } = loadAdmin();
   ui.renderUsers([
     {
       email: 'demo.user@ai103.local',
@@ -159,9 +173,14 @@ test('学员列表同时输出桌面表格与手机卡片，操作仅主按钮+�
   assert.match(cards, /data-status='停用'/);
 
   const html = ui.examChecksHtml(['ai103'], 's-');
-  for (const id of ['ai103', 'dop-c02', 'dp-700', 'dp-420', 'az305', 'dva-c02', '*']) {
+  for (const id of expectedExamOpts(win)) {
     assert.match(html, new RegExp("value='" + id.replace('*', '\\*') + "'"));
   }
+  assert.match(html, /id='s-all'/);
+  assert.match(html, /> AI-103</);
+  assert.match(html, /> AZ-305</);
+  assert.match(html, /> DVA-C02</);
+  assert.match(html, /> 全部 \(\*\)</);
 });
 
 test('题库勾选与开号默认值一致：全部为星号，空选回退 ai103', () => {
@@ -185,6 +204,33 @@ test('题库勾选与开号默认值一致：全部为星号，空选回退 ai10
   a.checked = false;
   z.checked = false;
   assert.deepEqual(plain(ui.collectExamValues(root, 'c-all')), ['ai103']);
+});
+
+test('创建账号可见题库与改账号弹层共用 exam-registry，缺注册表时仍含 DVA-C02', () => {
+  const withReg = loadAdmin();
+  const createHtml = withReg.ui.examChecksHtml(['ai103'], 'c-');
+  const sheetHtml = withReg.ui.examChecksHtml(['ai103'], 's-');
+  const opts = expectedExamOpts(withReg.win);
+  assert.ok(opts.includes('dva-c02'));
+  assert.ok(opts.includes('scs-c03'));
+  assert.deepEqual(plain(withReg.ui.EXAM_OPTS), plain(opts));
+  for (const id of opts) {
+    const re = new RegExp("value='" + id.replace('*', '\\*') + "'");
+    assert.match(createHtml, re);
+    assert.match(sheetHtml, re);
+  }
+  assert.match(createHtml, /id='c-all'/);
+  assert.match(createHtml, /checked/);
+  assert.match(withReg.document.getElementById('c-exams').innerHTML, /value='dva-c02'/);
+  assert.match(withReg.document.getElementById('c-exams').innerHTML, /id='c-all'/);
+  assert.match(withReg.document.getElementById('c-exams').innerHTML, /> AI-103</);
+
+  const noReg = loadAdmin({ registry: false });
+  assert.deepEqual(plain(noReg.ui.EXAM_OPTS), ['ai103', 'dop-c02', 'dp-700', 'dp-420', 'az305', 'dva-c02', 'scs-c03', '*']);
+  const fallbackHtml = noReg.ui.examChecksHtml(['ai103'], 'c-');
+  assert.match(fallbackHtml, /value='dva-c02'/);
+  assert.match(fallbackHtml, /> DVA-C02</);
+  assert.match(fallbackHtml, /> AI-103</);
 });
 
 test('顶栏与标签在窄屏共用一块吸顶区域，互不重叠', () => {

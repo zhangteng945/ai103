@@ -9,15 +9,16 @@
 // index items have no stems: {id, domain, type, control, caseStudy, caseStudyId, boxes, yn, dd, n?}
 // Rate limit: 120 requests / 5 min per user+exam.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import {hasRestrictedExamAccess,mediaPath,signMedia,AZ_VERSION,DVA_VERSION} from "./media.mjs";
+import {hasRestrictedExamAccess,mediaPath,signMedia,AZ_VERSION,DVA_VERSION,SCS_VERSION} from "./media.mjs";
 
-const ALLOWED_EXAMS = ["ai103", "dop-c02", "dp-700", "dp-420", "az305", "dva-c02"] as const;
+const ALLOWED_EXAMS = ["ai103", "dop-c02", "dp-700", "dp-420", "az305", "dva-c02", "scs-c03"] as const;
 type ExamId = (typeof ALLOWED_EXAMS)[number];
 const RESTRICTED_EXAMS = new Set<ExamId>(["az305", "dva-c02"]);
 
 const DEFAULT_VERSIONS: Record<ExamId, string> = {
   az305: AZ_VERSION,
   "dva-c02": DVA_VERSION,
+  "scs-c03": SCS_VERSION,
   ai103: "202611011910",
   "dop-c02": "202611011900",
   "dp-700": "202611112115",

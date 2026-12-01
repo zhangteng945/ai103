@@ -6,9 +6,9 @@
   <meta name="author" content="星火" />
   <meta name="robots" content="noindex,nofollow" />
   <title>管理后台 · IT认证练习</title>
-  <link rel="stylesheet" href="styles.css?v=202611281046" />
-  <script src="js/account-config.js?v=202611281046"></script>
-  <script src="js/supabase-config.js?v=202611281046"></script>
+  <link rel="stylesheet" href="styles.css?v=202612011125" />
+  <script src="js/account-config.js?v=202612011125"></script>
+  <script src="js/supabase-config.js?v=202612011125"></script>
 
 </head>
 <body class="admin-page">
@@ -81,14 +81,7 @@
           </label>
           <div>
             <div class="admin-fieldset-label">可见题库</div>
-            <div class="exam-checks" id="c-exams">
-              <label><input type="checkbox" value="ai103" checked /> ai103</label>
-              <label><input type="checkbox" value="dop-c02" /> dop-c02</label>
-              <label><input type="checkbox" value="dp-700" /> dp-700</label>
-              <label><input type="checkbox" value="dp-420" /> dp-420</label>
-              <label><input type="checkbox" value="az305" /> AZ-305</label>
-              <label><input type="checkbox" value="*" id="c-all" /> 全部 (*)</label>
-            </div>
+            <div class="exam-checks" id="c-exams"><!-- 由 admin.js 按 exam-registry / ITCERT_EXAMS 生成 --></div>
           </div>
           <button type="submit" class="btn btn-primary">创建账号</button>
         </form>
@@ -177,13 +170,14 @@
       </div>
     </div>
   </div>
-  <script src="js/issue-report.js?v=202611281046"></script>
-  <script src="js/admin.js?v=202611281046"></script>
+  <script src="js/issue-report.js?v=202612011125"></script>
+  <script src="js/exam-registry.js?v=202612011125"></script>
+  <script src="js/admin.js?v=202612011125"></script>
   <!-- PDF 导入暂停 2026-11-10，恢复时取消注释 -->
   <!--
-  <script src="js/pdf-import-core.js?v=202611281046"></script>
+  <script src="js/pdf-import-core.js?v=202612011125"></script>
   <script src="js/vendor/pdf-import/ocr/tesseract.min.js?v=7.0.0"></script>
-  <script type="module" src="js/pdf-import-ui.mjs?v=202611281046"></script>
+  <script type="module" src="js/pdf-import-ui.mjs?v=202612011125"></script>
   -->
 </body>
 </html>

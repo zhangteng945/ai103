@@ -1,7 +1,7 @@
 /**
  * Multi-exam registry for IT认证练习.
- * Banks: AI-103, DOP-C02, DP-700, DP-420, AZ-305, DVA-C02.
- * Mock settings aligned to official exam pages/guides; sources and query date 2026-11-10 are in per-exam comments.
+ * Banks: AI-103, DOP-C02, DP-700, DP-420, AZ-305, DVA-C02, SCS-C03.
+ * Mock settings aligned to official exam pages/guides; sources and query dates are in per-exam comments.
  */
 (function (global) {
   "use strict";
@@ -213,6 +213,65 @@
       legacyQOrderKey: null,
       getQuestions: function () {
         return global.QUESTIONS_DVA_C02 || [];
+      },
+    },
+    {
+      id: "scs-c03",
+      title: "SCS-C03",
+      shortLabel: "SCS-C03",
+      subtitleZh: "AWS Certified Security – Specialty",
+      subtitleEn: "AWS Certified Security – Specialty",
+      // 官方查询日期 2026-12-01（亚洲/上海）。
+      // 题量：65 题（50 计分 + 15 不计分）；时长：170 分钟；分数范围：100–1000；及格线：750。
+      // 来源：https://aws.amazon.com/certification/certified-security-specialty/
+      //       https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html
+      //       https://docs.aws.amazon.com/pdfs/aws-certification/latest/security-specialty-03/security-specialty-03.pdf
+      // 说明：考试页将题型写成选择题/多选题；考试指南还列出 ordering、matching。
+      mockDefaultCount: 65,
+      mockCounts: [30, 50, 65],
+      mockDefaultMinutes: 170,
+      mockMinutes: [60, 90, 170],
+      passScore: 750,
+      scoreMin: 100,
+      specialExam58: false,
+      domainOrder: [
+        "检测",
+        "事件响应",
+        "基础设施安全",
+        "身份与访问管理",
+        "数据保护",
+        "安全基础与治理"
+      ],
+      domainWeights: {
+        "检测": 16,
+        "事件响应": 14,
+        "基础设施安全": 18,
+        "身份与访问管理": 20,
+        "数据保护": 18,
+        "安全基础与治理": 14
+      },
+      domainLabelsZh: {
+        "检测": "检测",
+        "事件响应": "事件响应",
+        "基础设施安全": "基础设施安全",
+        "身份与访问管理": "身份与访问管理",
+        "数据保护": "数据保护",
+        "安全基础与治理": "安全基础与治理"
+      },
+      domainLabelsEn: {
+        "检测": "Detection",
+        "事件响应": "Incident Response",
+        "基础设施安全": "Infrastructure Security",
+        "身份与访问管理": "Identity and Access Management",
+        "数据保护": "Data Protection",
+        "安全基础与治理": "Security Foundations and Governance"
+      },
+      statMode: "types",
+      legacyPracticeKey: null,
+      legacyExamLastKey: null,
+      legacyQOrderKey: null,
+      getQuestions: function () {
+        return global.QUESTIONS_SCS_C03 || [];
       },
     },
   ];

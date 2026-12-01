@@ -10,7 +10,7 @@
   var DIRECT = String(SB.url || "").replace(/\/+$/, "");
   var KEY = CFG.anonKey || SB.anonKey || "";
   var SESSION_KEY = "itcert_account_session_v1";
-  var EXAM_OPTS = ["ai103", "dop-c02", "dp-700", "dp-420", "az305", "dva-c02", "*"];
+  var FALLBACK_EXAM_IDS = ["ai103", "dop-c02", "dp-700", "dp-420", "az305", "dva-c02", "scs-c03"];
   var DEFAULT_DAYS = 30;
   var DEFAULT_MAX_DEVICES = 2;
 
@@ -36,10 +36,39 @@
   function shortMsg(s) {
     return String(s == null ? "" : s).replace(/[^\s@<>]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, function (m) { return shortEmail(m); });
   }
+  function listExamIds() {
+    var reg = window.ITCERT_EXAMS;
+    var listFn = reg && (reg.listAll || reg.list);
+    var list = listFn ? listFn.call(reg) : null;
+    var ids = [];
+    if (list && list.length) {
+      for (var i = 0; i < list.length; i++) {
+        var item = list[i];
+        var id = item && (item.id || item);
+        if (id && id !== "*") ids.push(String(id));
+      }
+    }
+    return ids.length ? ids : FALLBACK_EXAM_IDS.slice();
+  }
+
+  function getExamOpts() {
+    return listExamIds().concat(["*"]);
+  }
+
   function examLabel(v) {
     if (v === "*") return "全部 (*)";
+    var reg = window.ITCERT_EXAMS;
+    var exam = reg && typeof reg.get === "function" ? reg.get(v) : null;
+    if (exam && exam.id === v && (exam.shortLabel || exam.title)) {
+      return exam.shortLabel || exam.title;
+    }
+    if (v === "ai103") return "AI-103";
+    if (v === "dop-c02") return "DOP-C02";
+    if (v === "dp-700") return "DP-700";
+    if (v === "dp-420") return "DP-420";
     if (v === "az305") return "AZ-305";
     if (v === "dva-c02") return "DVA-C02";
+    if (v === "scs-c03") return "SCS-C03";
     return v;
   }
 
@@ -98,7 +127,7 @@
   function examChecksHtml(selected, idPrefix) {
     var cur = selected || [];
     var allOn = cur.indexOf("*") >= 0;
-    return EXAM_OPTS.map(function (v) {
+    return getExamOpts().map(function (v) {
       var id = idPrefix + (v === "*" ? "all" : v);
       var checked = v === "*" ? allOn : (!allOn && cur.indexOf(v) >= 0);
       return "<label for='" + esc(id) + "'><input type='checkbox' id='" + esc(id) + "' value='" + esc(v) + "'" +
@@ -683,7 +712,14 @@
     });
   }
 
+  function fillCreateExamChecks() {
+    var root = $("c-exams");
+    if (!root) return;
+    root.innerHTML = examChecksHtml(["ai103"], "c-");
+  }
+
   function bindUi() {
+    fillCreateExamChecks();
     bindSheetChrome();
     document.querySelectorAll(".admin-tabs [data-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -781,7 +817,8 @@
   }
 
   window.ITCertAdminUI = {
-    EXAM_OPTS: EXAM_OPTS,
+    get EXAM_OPTS() { return getExamOpts(); },
+    fillCreateExamChecks: fillCreateExamChecks,
     DEFAULT_DAYS: DEFAULT_DAYS,
     DEFAULT_MAX_DEVICES: DEFAULT_MAX_DEVICES,
     payload: AdminPayload,
@@ -804,7 +841,8 @@
   if (!window.ITCERT_ADMIN_NO_BOOT) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
     else boot();
-  } else if (document.getElementById("admin-overlay")) {
-    bindSheetChrome();
+  } else {
+    fillCreateExamChecks();
+    if (document.getElementById("admin-overlay")) bindSheetChrome();
   }
 })();

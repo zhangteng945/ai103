@@ -29,7 +29,8 @@ window.__ITCERT_ACCOUNT__ = {
   protectedBanks: true,
   banks: {
     "az305": "az305/202611272253.json",
-    "dva-c02": "dva-c02/202611281045.json",
+    "dva-c02": "dva-c02/202612011118.json",
+    "scs-c03": "scs-c03/202612011119.json",
     "ai103":   "ai103/202611011910.js",
     "dop-c02": "dop-c02/202611011900.js",
     "dp-700":  "dp-700/202611112115.json",

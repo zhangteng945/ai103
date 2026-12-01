@@ -1,7 +1,11 @@
 export const AZ_VERSION='202611272253';
-export const DVA_VERSION='202611281045';
+export const DVA_VERSION='202612011118';
+export const SCS_VERSION='202612011119';
 export function hasRestrictedExamAccess(am, examId){
-  return am?.role==='admin'||(Array.isArray(am?.exams)&&am.exams.includes(examId));
+  if (am?.role==='admin') return true;
+  const exams = am?.exams;
+  // 「全部 (*)」开通全部题库，含 AZ-305、DVA-C02 及以后列入受限名单的新科。
+  return Array.isArray(exams) && (exams.includes('*') || exams.includes(examId));
 }
 export function hasAzAccess(am){return hasRestrictedExamAccess(am,'az305');}
 export function hasDvaAccess(am){return hasRestrictedExamAccess(am,'dva-c02');}
